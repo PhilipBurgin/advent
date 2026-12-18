@@ -21,7 +21,8 @@
   h1 {
     position: relative; z-index: 2;
     font-size: clamp(1.6rem, 5vw, 2.6rem);
-    letter-spacing: .04em; margin-bottom: 4px;
+    letter-spacing: .04em; margin-bottom: 6px;
+    text-align: center; line-height: 1.2;
     text-shadow: 0 2px 12px rgba(150,200,255,.5);
   }
   .sub { position: relative; z-index: 2; opacity: .8; margin-bottom: 22px; font-style: italic; }
@@ -35,13 +36,6 @@
     border-radius: 160px 160px 10px 10px;
     box-shadow: 0 0 40px rgba(170,210,255,.35), 0 20px 40px rgba(0,0,0,.6);
     perspective: 1400px;
-  }
-  /* snow on top of the frame */
-  .frame::before {
-    content: ""; position: absolute; left: -8px; right: -8px; top: -10px; height: 40px;
-    background: #fff; border-radius: 170px 170px 30px 30px / 60px 60px 20px 20px;
-    clip-path: inset(0 0 50% 0); z-index: 5;
-    box-shadow: 0 4px 6px rgba(0,0,0,.15);
   }
   .opening {
     position: relative; width: 100%; height: 100%;
@@ -131,7 +125,7 @@
 <body>
 <canvas id="snow"></canvas>
 
-<h1>❄ Jane &amp; Edwards Advent Calendar ❄</h1>
+<h1>❄ Jane &amp; Edwards ❄<br>❄ Advent Calendar ❄</h1>
 <div class="sub" id="dateLine"></div>
 
 <div class="frame">
@@ -155,7 +149,7 @@
 
 <script>
   // ---- Change the photo by replacing photo.jpg next to this page ----
-  const PHOTO = "photo.JPG";
+  const PHOTO = "photo.jpg";
 
   const today = new Date();
   document.getElementById("num").textContent = today.getDate();
