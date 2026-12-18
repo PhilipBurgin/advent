@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jane &amp; Edwards Advent Calendar</title>
+<meta name="claude:search" content="A single snowy advent calendar door on a night sky with falling snow. Tap the red door with its wreath and it swings open to reveal a photo behind it. Like a digital advent calendar window.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: radial-gradient(ellipse at top, #1d3557 0%, #0b1a2e 60%, #050c17 100%);
+    color: #f1f5f9;
+    overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+
+  h1 {
+    position: relative; z-index: 2;
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    letter-spacing: .04em; margin-bottom: 4px;
+    text-shadow: 0 2px 12px rgba(150,200,255,.5);
+  }
+  .sub { position: relative; z-index: 2; opacity: .8; margin-bottom: 22px; font-style: italic; }
+
+  /* Frame + door */
+  .frame {
+    position: relative; z-index: 2;
+    width: min(78vw, 340px); aspect-ratio: 3 / 4.4;
+    padding: 14px;
+    background: linear-gradient(#e9eef3, #c9d3dd);
+    border-radius: 160px 160px 10px 10px;
+    box-shadow: 0 0 40px rgba(170,210,255,.35), 0 20px 40px rgba(0,0,0,.6);
+    perspective: 1400px;
+  }
+  /* snow on top of the frame */
+  .frame::before {
+    content: ""; position: absolute; left: -8px; right: -8px; top: -10px; height: 40px;
+    background: #fff; border-radius: 170px 170px 30px 30px / 60px 60px 20px 20px;
+    clip-path: inset(0 0 50% 0); z-index: 5;
+    box-shadow: 0 4px 6px rgba(0,0,0,.15);
+  }
+  .opening {
+    position: relative; width: 100%; height: 100%;
+    border-radius: 150px 150px 4px 4px; overflow: hidden;
+    background: #fdf6e3;
+  }
+  .photo {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    background: #111;
+  }
+  .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .photo .none { color: #fde68a; padding: 24px; font-size: 1.15rem; line-height: 1.5; }
+
+  .door {
+    position: absolute; inset: 0;
+    transform-origin: left center;
+    transition: transform 1.6s cubic-bezier(.6,.05,.25,1);
+    transform-style: preserve-3d;
+    cursor: pointer;
+    border-radius: 150px 150px 4px 4px;
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 2px, transparent 2px 48px),
+      linear-gradient(160deg, #b91c1c, #7f1d1d);
+    box-shadow: inset 0 0 0 6px #5b1010, inset 0 0 30px rgba(0,0,0,.5);
+    z-index: 3;
+  }
+  .door.open { transform: rotateY(-105deg); cursor: default; }
+  .door .panel {
+    position: absolute; left: 14%; right: 14%; border: 4px solid rgba(0,0,0,.25);
+    border-radius: 6px; box-shadow: inset 0 0 12px rgba(0,0,0,.3);
+  }
+  .door .p1 { top: 40%; height: 22%; }
+  .door .p2 { top: 67%; height: 24%; }
+  .knob {
+    position: absolute; right: 10%; top: 58%; width: 18px; height: 18px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff7c2, #d4a017 60%, #7a5a00);
+    box-shadow: 0 2px 4px rgba(0,0,0,.5);
+  }
+  /* wreath */
+  .wreath {
+    position: absolute; left: 50%; top: 13%; transform: translateX(-50%);
+    width: 34%; aspect-ratio: 1; border-radius: 50%;
+    background:
+      radial-gradient(circle, transparent 42%, #14532d 43%, #166534 60%, #14532d 70%, transparent 71%);
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,.4));
+  }
+  .wreath::before { /* berries */
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background:
+      radial-gradient(circle at 20% 30%, #ef4444 4%, transparent 5%),
+      radial-gradient(circle at 78% 26%, #ef4444 4%, transparent 5%),
+      radial-gradient(circle at 85% 65%, #ef4444 4%, transparent 5%),
+      radial-gradient(circle at 15% 70%, #ef4444 4%, transparent 5%),
+      radial-gradient(circle at 50% 88%, #ef4444 4%, transparent 5%);
+  }
+  .wreath::after { /* bow */
+    content: "🎀"; position: absolute; left: 50%; bottom: -6%; transform: translateX(-50%);
+    font-size: clamp(16px, 5vw, 26px);
+  }
+  .number {
+    position: absolute; left: 50%; top: 27%; transform: translate(-50%, -50%);
+    font-size: clamp(1.4rem, 6vw, 2.2rem); font-weight: bold; color: #fde68a;
+    text-shadow: 0 2px 4px rgba(0,0,0,.6);
+  }
+  .door .back { /* inside of the door when swung open */
+    position: absolute; inset: 0; border-radius: inherit;
+    background: #5b1010; transform: rotateY(180deg); backface-visibility: hidden;
+  }
+
+  .hint {
+    position: relative; z-index: 2; margin-top: 20px; opacity: .85;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .hint.gone { visibility: hidden; }
+  .close {
+    position: relative; z-index: 2; margin-top: 14px;
+    background: transparent; color: #cbd5e1; border: 1px solid #475569;
+    padding: 6px 14px; border-radius: 20px; font-family: inherit; cursor: pointer;
+    visibility: hidden;
+  }
+  .close.show { visibility: visible; }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<h1>❄ Jane &amp; Edwards Advent Calendar ❄</h1>
+<div class="sub" id="dateLine"></div>
+
+<div class="frame">
+  <div class="opening">
+    <div class="photo" id="photo">
+      <img id="img" alt="Today's hiding place">
+    </div>
+    <div class="door" id="door" role="button" aria-label="Open the door">
+      <div class="wreath"></div>
+      <div class="number" id="num"></div>
+      <div class="panel p1"></div>
+      <div class="panel p2"></div>
+      <div class="knob"></div>
+      <div class="back"></div>
+    </div>
+  </div>
+</div>
+
+<div class="hint" id="hint">Tap the door to open it</div>
+<button class="close" id="closeBtn">Close the door</button>
+
+<script>
+  // ---- Change the photo by replacing photo.jpg next to this page ----
+  const PHOTO = "photo.jpg";
+
+  const today = new Date();
+  document.getElementById("num").textContent = today.getDate();
+  document.getElementById("dateLine").textContent =
+    today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+  const img = document.getElementById("img");
+  img.onerror = () => {
+    document.getElementById("photo").innerHTML =
+      '<div class="none">No clue here yet…<br>check back in the morning! 🎄</div>';
+  };
+  // cache-buster so a newly uploaded photo always shows
+  img.src = PHOTO + "?v=" + Date.now();
+
+  const door = document.getElementById("door");
+  const hint = document.getElementById("hint");
+  const closeBtn = document.getElementById("closeBtn");
+  door.addEventListener("click", () => {
+    door.classList.add("open");
+    hint.classList.add("gone");
+    closeBtn.classList.add("show");
+  });
+  closeBtn.addEventListener("click", () => {
+    door.classList.remove("open");
+    hint.classList.remove("gone");
+    closeBtn.classList.remove("show");
+  });
+
+  // ---- falling snow ----
+  const c = document.getElementById("snow"), ctx = c.getContext("2d");
+  let flakes = [];
+  function resize() {
+    c.width = innerWidth; c.height = innerHeight;
+    flakes = Array.from({ length: Math.round(innerWidth / 8) }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: Math.random() * 2.5 + 0.8, s: Math.random() * 0.8 + 0.3, d: Math.random() * 2 * Math.PI
+    }));
+  }
+  function tick() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    for (const f of flakes) {
+      f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.4;
+      if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener("resize", resize); resize(); tick();
+</script>
+</body>
+</html>
